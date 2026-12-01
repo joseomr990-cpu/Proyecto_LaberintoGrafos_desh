@@ -4,14 +4,12 @@ import java.util.Scanner;
 public class proyecto_grafos {
  
     private static final String RUTA_LABERINTO =
-            "C:\\Users\\adria\\Downloads\\tengo que salvar el semestre\\cirett-java-proyecto-grafos\\src\\laberintos\\LABERINTO_1.txt";
+            "src/laberintos/LABERINTO_1.txt";
  
     public static void main(String[] args) {
         Scanner teclado = new Scanner(System.in);
- 
-        // Mientras no se haya cargado nada, este valor permanece null.
-        // Las opciones 2 a 5 deben revisar esto antes de hacer cualquier cosa.
         Laberinto laberintoActual = null;
+        Grafos grafoActual = null;
  
         boolean salir = false;
         while (!salir) {
@@ -19,82 +17,78 @@ public class proyecto_grafos {
             String textoOpcion = teclado.nextLine();
             int opcion;
  
-            // Si el usuario no escribe un numero, no debe tronar el programa:
-            // se informa el error y se vuelve a mostrar el menu.
             try {
                 opcion = Integer.parseInt(textoOpcion.trim());
             } catch (NumberFormatException e) {
-                System.out.println("Opcion invalida: debe ingresar un numero del 1 al 6.\n");
+                System.out.println("Opcion invalida: debe ser un numero del 1 al 6.\n");
                 continue;
             }
  
             switch (opcion) {
-                case 1:
-                    // Cargar laberinto: si tiene exito, laberintoActual se reemplaza
-                    // (esto automaticamente "descarta" cualquier resultado anterior,
-                    // porque los resultados de DFS/BFS/Dijkstra se guardaran junto
-                    // con el laberinto al que pertenecen, en el siguiente paso).
-                    laberintoActual = cargarLaberinto(laberintoActual);
-                    break;
- 
-                case 2: // Resolver con DFS
-                case 3: // Resolver con BFS
-                case 4: // Resolver con Dijkstra
-                case 5: // Mostrar las tres soluciones
-                    if (laberintoActual == null) {
-                        System.out.println("Primero debe cargar un laberinto (opcion 1).\n");
-                    } else {
-                        // TODO: se implementara cuando agreguemos Grafo, DFS, BFS y Dijkstra.
-                        System.out.println("Esta opcion todavia no esta implementada.\n");
+                case 1: {
+                    Laberinto nuevo = cargarLaberinto(laberintoActual);
+                    if (nuevo != laberintoActual) {
+                        laberintoActual = nuevo;
+                        grafoActual = new Grafos(laberintoActual);
                     }
                     break;
- 
+                }
+                case 2:
+                    if (grafoActual == null) {
+                        System.out.println("No hay ningún laberinto cargado.\n");
+                    } else {
+                        ejecutarAlgoritmo(teclado, grafoActual, laberintoActual, "DFS");
+                    }
+                    break;
+                case 3:
+                    if (grafoActual == null) {
+                        System.out.println("No hay ningún laberinto cargado.\n");
+                    } else {
+                        ejecutarAlgoritmo(teclado, grafoActual, laberintoActual, "BFS");
+                    }
+                    break;
+                case 4:
+                    if (grafoActual == null) {
+                        System.out.println("No hay ningún laberinto cargado.\n");
+                    } else {
+                        ejecutarAlgoritmo(teclado, grafoActual, laberintoActual, "Dijkstra");
+                    }
+                    break;
+                case 5:
+                    if (grafoActual == null) {
+                        System.out.println("No hay ningún laberinto cargado.\n");
+                    } else {
+                        mostrarComparacion(grafoActual, laberintoActual);
+                    }
+                    break;
                 case 6:
                     salir = true;
-                    System.out.println("Hasta luego.");
+                    System.out.println("Nos vemos........");
                     break;
- 
                 default:
-                    System.out.println("Opcion invalida: debe ingresar un numero del 1 al 6.\n");
+                    System.out.println("Opcion inválida: debe ser un numero del 1 al 6.\n");
             }
         }
  
         teclado.close();
     }
  
-    /**
-     * Imprime las opciones del menu principal.
-     */
     private static void mostrarMenu() {
-        System.out.println("===== Menu del laberinto =====");
-        System.out.println("1. Cargar laberinto");
+        System.out.println("\n===== LABERINTO - GRAFOS =====");
+        System.out.println("1. Mostrar laberinto");
         System.out.println("2. Resolver laberinto con DFS");
         System.out.println("3. Resolver laberinto con BFS");
-        System.out.println("4. Resolver laberinto con Dijkstra (camino mas corto)");
+        System.out.println("4. Resolver laberinto por Dijkstra");
         System.out.println("5. Mostrar las tres soluciones");
         System.out.println("6. Salir");
-        System.out.print("Elija una opcion: ");
+        System.out.print("Elija una opción: ");
     }
  
-    /**
-     * Intenta cargar el laberinto desde RUTA_LABERINTO (por ahora fija en el
-     * codigo; no se le pide al usuario que la escriba).
-     *
-     * Si falla, informa el motivo y regresa el MISMO laberinto que ya
-     * estaba cargado (sin modificarlo), tal como pide el enunciado.
-     * Si tiene exito, muestra el laberinto cargado (tal cual, sin marcas) y
-     * reporta por separado las coordenadas de entrada y salida.
-     */
     private static Laberinto cargarLaberinto(Laberinto laberintoAnterior) {
         try {
             Laberinto nuevo = Laberinto.cargarDesdeArchivo(RUTA_LABERINTO);
-            System.out.println("Laberinto cargado correctamente (" + nuevo.getNumFilas()
-                    + " renglones x " + nuevo.getNumColumnas() + " columnas).");
+            System.out.println("Laberinto cargado correctamente...");
             nuevo.imprimir();
-            int[] entrada = nuevo.getEntrada();
-            int[] salida = nuevo.getSalida();
-            System.out.println("Entrada: fila " + entrada[0] + ", columna " + entrada[1]);
-            System.out.println("Salida:  fila " + salida[0] + ", columna " + salida[1]);
             System.out.println();
             return nuevo;
         } catch (IOException e) {
@@ -102,6 +96,74 @@ public class proyecto_grafos {
             System.out.println("Se conserva el laberinto anterior.\n");
             return laberintoAnterior;
         }
+    }
+ 
+    private static long pedirPausa(Scanner teclado) {
+        System.out.print("Dale al Enter para mostrar el siguiente paso...");
+        String texto = teclado.nextLine().trim();
+        if (texto.isEmpty()) {
+            return -1;
+        }
+        try {
+            return Long.parseLong(texto);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+ 
+    private static void ejecutarAlgoritmo(Scanner teclado, Grafos grafo, Laberinto laberinto, String tipo) {
+        long pausaMs = pedirPausa(teclado);
+        ResBusqueda resultado;
+ 
+        switch (tipo) {
+            case "DFS":
+                grafo.DFS();
+                resultado = grafo.getUltimoResultadoDFS();
+                break;
+            case "BFS":
+                grafo.BFS();
+                resultado = grafo.getUltimoResultadoBFS();
+                break;
+            default:
+                grafo.caminoMasCorto();
+                resultado = grafo.getUltimoResultadoDijkstra();
+                break;
+        }
+ 
+        System.out.println();
+        System.out.println("===== " + tipo + " =====");
+        Visisi.mostrarPasoAPaso(teclado, laberinto, resultado, pausaMs);
+        System.out.println("Tiempo de búsqueda: " + resultado.getTiempoNanos() + " ns");
+        System.out.println();
+    }
+ 
+    private static void mostrarComparacion(Grafos grafo, Laberinto laberinto) {
+        if (grafo.getUltimoResultadoDFS() == null) {
+            grafo.DFS();
+        }
+        if (grafo.getUltimoResultadoBFS() == null) {
+            grafo.BFS();
+        }
+        if (grafo.getUltimoResultadoDijkstra() == null) {
+            grafo.caminoMasCorto();
+        }
+ 
+        mostrarResumen("DFS", laberinto, grafo.getUltimoResultadoDFS());
+        mostrarResumen("BFS", laberinto, grafo.getUltimoResultadoBFS());
+        mostrarResumen("Dijkstra", laberinto, grafo.getUltimoResultadoDijkstra());
+    }
+ 
+    private static void mostrarResumen(String nombre, Laberinto laberinto, ResBusqueda resultado) {
+        System.out.println();
+        System.out.println("===== " + nombre + " =====");
+        Visisi.mostrarResultadoFinal(laberinto, resultado);
+        System.out.println("Vertices visitados: " + resultado.getVisitados().size());
+        if (resultado.isSolucionEncontrada()) {
+            System.out.println("Longitud del camino: " + (resultado.getCamino().size() - 1) + " movimientos");
+        } else {
+            System.out.println("No existe camino entre la entrada y la salida.");
+        }
+        System.out.println("Tiempo: " + resultado.getTiempoNanos() + " ns");
     }
 }
  
