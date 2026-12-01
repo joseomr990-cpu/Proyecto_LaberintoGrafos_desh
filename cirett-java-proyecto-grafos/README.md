@@ -172,3 +172,8 @@ Cada uno de los métodos `DFS()`, `BFS()` y `caminoMasCorto()` mide su propio ti
 Se utilizaron las siguientes inteligencias artificiales como apoyo para desarrollar el proyecto:
 - Claude: Se utilizó para desarrollar y ayudar con las explicaciones, así como en apoyo con el código de los métodos `mostrarResultadoFinal()`, `dibujarFrame()`, y con el contador de tiempos y cronómetros.
 - Kimi AI: Se utilizó para redactar y otorgar de estructura al archivo `README.md`, y para guiar en dudas acerca del código y problemas del mismo. También se utilizó para pulir el código de las clases y corregir errores.
+
+## Extras implementados
+
+- Tiempos de solución.
+- Archivo `README.md`
